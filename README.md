@@ -4,14 +4,13 @@ WAVE computes the impulse waves created by a snow avalanche entering a lake. The
 ![How the avalanche enters the lake](doc/figures/coupling_en.png)
 
 ## Requirements
-* Clawpack 5.14 (official version), see https://www.clawpack.org/installing.html
+* Clawpack 5.15 or later (official version), see https://www.clawpack.org/installing.html. For Clawpack 5.14, use the previous version of WAVE in [legacy_version](legacy_version)
 * a Fortran compiler (gfortran) and make
 * Jupyter and the Python packages used by AVAC (`check_packages()` in `module_avac` lists the missing ones)
 * the GDAL command-line tools, LaTeX (figure labels), and ffmpeg (animations)
-* PETSc and MPI, only for the Boussinesq equations (see below)
 
 ## Getting started
-The repository includes AVAC 4.5 and an example: a small lake in the French Alps, and the 300-year avalanche. Run three notebooks:
+The repository includes AVAC 4.6 and an example: a small lake in the French Alps, and the 300-year avalanche. Run three notebooks:
 1. `AVAC/AVAC.ipynb` computes the avalanche. WAVE does not need the last cells (animations), which take more than 10 minutes. The results need 10 GB of disk space.
 2. `Waves_preprocess.ipynb` sets the parameters and prepares the data.
 3. `Waves/Waves_postprocess.ipynb` runs WAVE and plots the results.
@@ -35,16 +34,9 @@ The parameter `mode` offers two options:
 
 ## Saint-Venant or Boussinesq equations
 By default, WAVE solves the Saint-Venant equations. The parameter `equations = 'SGN'` selects the Serre-Green-Naghdi equations (also referred to as the Boussinesq model), which include the dispersion of short waves. Be aware that:
-* the run is much longer (27 minutes instead of 30 seconds in the example)
+* the run is longer (about 2 minutes instead of 30 seconds in the example; 27 minutes with PETSc in the previous version)
 * wave breaking is not modelled, so that steep waves may be overestimated
-* PETSc and MPI are required. Under Linux, and with conda, install them with:
-
-```bash
-cd Waves/boussinesq
-bash install.sh
-```
-
-The script needs 1.5 GB of disk space, and does not modify your installation of Clawpack.
+* PETSc and MPI are no longer needed: since Clawpack 5.15, GeoClaw has its own linear solver (GMRES, see https://www.clawpack.org/bouss2d.html). The first time, the `Makefile` copies Clawpack into `~/.wave_boussinesq` and compiles WAVE with this copy; your installation of Clawpack is not modified.
 
 How Clawpack solves the SGN equations is explained in a recent paper by Marsha Berger and Randall LeVeque (Berger, M.J. and R.J. LeVeque, Implicit adaptive mesh refinement for dispersive tsunami propagation. *SIAM Journal on Scientific Computing*, 2024. **46**: p. B554--B578.)
 
@@ -57,6 +49,11 @@ The model has not been compared with measured waves. The height of the first wav
 WAVE is still under development.
 
 ## History of changes
+Update 14 December 2026
+* compatibility with Clawpack 5.15 and AVAC 4.6
+* Boussinesq equations without PETSc or MPI (linear solver of GeoClaw)
+* the previous version (Clawpack 5.14) is kept in `legacy_version`
+
 Update 4 December 2026
 * avalanche added to the lake along its shoreline
 * discharge of the avalanche conserved at the boundaries (mode `bc`)

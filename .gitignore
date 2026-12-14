@@ -36,3 +36,5 @@ doc/*.aux
 doc/*.log
 doc/*.out
 doc/*.toc
+doc/*.bbl
+doc/*.blg

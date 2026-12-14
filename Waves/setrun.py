@@ -70,7 +70,7 @@ def setrun(claw_pkg='geoclaw'):
         from clawpack.geoclaw.data import BoussData
         rundata.add_data(BoussData(),'bouss_data')
         rundata.bouss_data.bouss_equations = 2
-        rundata.bouss_data.bouss_solver    = 3
+        rundata.bouss_data.bouss_solver    = 1     # GMRES of GeoClaw (Clawpack >= 5.15), no PETSc
         # GeoClaw measures this depth from the elevation 0 (sea level) and not from the lake level.
         # Without this correction, the Boussinesq terms are never used in a mountain lake.
         rundata.bouss_data.bouss_min_depth = computation.get('bouss_min_depth', 1) - lake['water_level']
@@ -424,10 +424,8 @@ def setgeo(rundata):
 
     # == settopo.data values ==
     topo_data = rundata.topo_data
-    # for topography, append lines of the form
-    #    [topotype, minlevel, maxlevel, t1, t2, fname]
-    #topo_data.topofiles.append([2, 1, 4, 0., 1.e10, 'newtopo_1m_lac.asc'])
-    topo_data.topofiles.append([3, 1, 4, 0., 1.e10, str(topo_dir / lake['topography']) ])
+    # for topography, append lines of the form [topotype, fname] (Clawpack >= 5.15)
+    topo_data.topofiles.append([3, str(topo_dir / lake['topography'])])
     rundata.topo_data.topo_missing = topo['missing_value']
 
     # == setdtopo.data values ==

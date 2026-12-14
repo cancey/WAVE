@@ -1,0 +1,38 @@
+# results
+_output*/
+BC/
+Figures/
+Export/
+impulse_configuration.yaml
+AVAC/AVAC_*.yaml
+# files created from the data
+Topo/*.asc
+Topo/*.xyz
+Topo/hillshade.tif
+Topo/*.xml
+Topo/*.qix
+# compilation
+*.o
+*.mod
+*.data
+*.log
+*.pyc
+__pycache__/
+.ipynb_checkpoints/
+xgeoclaw
+.data
+.output
+.equations
+# files extracted from AVAC/files.tar.gz
+AVAC/*.f90
+AVAC/*.f
+AVAC/Makefile
+AVAC/config.mk
+AVAC/setrun.py
+AVAC/maketopo.py
+AVAC/make_fgout_animation.py
+# LaTeX
+doc/*.aux
+doc/*.log
+doc/*.out
+doc/*.toc

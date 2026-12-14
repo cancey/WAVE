@@ -171,9 +171,11 @@ def check_configuration(config, topo_dir, damping_max=0.4):
     if equations not in ('SV', 'SGN'):
         errors.append(f"equations = '{equations}' should be 'SV' or 'SGN'")
     elif equations == 'SGN':
-        bouss_dir = Path(os.environ.get('WAVE_BOUSS_DIR', Path.home() / '.wave_boussinesq'))
-        if not (bouss_dir / 'petsc' / 'bin' / 'mpif90').exists():
-            errors.append("equations = 'SGN' needs PETSc: run 'bash install.sh' in Waves/boussinesq")
+        import clawpack
+        major_minor = tuple(int(v) for v in clawpack.__version__.split('.')[:2])
+        if major_minor < (5, 15):
+            errors.append("equations = 'SGN' needs Clawpack 5.15 or later (linear solver of GeoClaw); "
+                          "with Clawpack 5.14, use the legacy version of WAVE (PETSc)")
         else:
             print("Serre-Green-Naghdi equations: the run will be much longer than with the Saint-Venant equations.")
 

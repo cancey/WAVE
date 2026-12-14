@@ -3,19 +3,17 @@
 # This version only sets the local files and frequently changed
 # options, and then includes the standard makefile pointed to by CLAWMAKE.
 # Equations: SV (Saint-Venant, default) or SGN (Serre-Green-Naghdi), read in the configuration file.
-# SGN needs PETSc and MPI, installed by boussinesq/install.sh with a separate copy of Clawpack.
+# SGN uses the linear solver of GeoClaw (GMRES, Clawpack >= 5.15): neither PETSc nor MPI is needed.
+# It is compiled in a private copy of Clawpack (boussinesq/clawpack_copy.sh), because the Boussinesq
+# and Saint-Venant solvers compile the same library files with different modules.
 EQUATIONS := $(shell sed -n 's/^  equations: *//p' ../impulse_configuration.yaml)
 ifeq ($(EQUATIONS),SGN)
   WAVE_BOUSS_DIR ?= $(HOME)/.wave_boussinesq
-  ifeq ($(wildcard $(WAVE_BOUSS_DIR)/petsc/bin/mpif90),)
-    $(error PETSc is not installed: run "bash boussinesq/install.sh", or set equations = SV)
-  endif
-  override CLAW := $(WAVE_BOUSS_DIR)/clawpack
-  PETSC := $(WAVE_BOUSS_DIR)/petsc
+  override CLAW := $(shell bash $(CURDIR)/boussinesq/clawpack_copy.sh "$(CLAW)" "$(WAVE_BOUSS_DIR)")
 else
   EQUATIONS := SV
 endif
-# the two solvers have different compilers: delete the local objects when the equations change
+# the two solvers use different library files: delete the local objects when the equations change
 $(shell [ "$$(cat .equations 2>/dev/null)" = "$(EQUATIONS)" ] || { rm -f *.o *.mod boussinesq/*.o xgeoclaw; echo $(EQUATIONS) > .equations; })
 
 CLAWMAKE = $(CLAW)/clawutil/src/Makefile.common
@@ -43,15 +41,7 @@ OMP_NUM_THREADS = 8
 
 ifeq ($(EQUATIONS),SGN)
   EXE = $(CURDIR)/xgeoclaw
-  FC = $(PETSC)/bin/mpif90
-  FFLAGS = -O2 -fopenmp -std=legacy -DHAVE_PETSC -ffree-line-length-none
-  INCLUDE += $(PETSC)/include
-  LFLAGS = -L$(PETSC)/lib -lpetsc -llapack -lblas -fopenmp -Wl,-rpath,$(PETSC)/lib
-  BOUSS_MPI_PROCS ?= 6
-  RUNEXE = "$(PETSC)/bin/mpiexec -n $(BOUSS_MPI_PROCS)"
-  export PETSC_OPTIONS = -options_file $(CURDIR)/boussinesq/petsc_options
-  export OMPI_FC = $(PETSC)/bin/gfortran
-  export OMPI_MCA_btl = self,sm
+  FFLAGS = -O2 -fopenmp -std=legacy -ffree-line-length-none
 endif
 
 
